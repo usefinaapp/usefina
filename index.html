@@ -15,20 +15,20 @@
 <meta name="format-detection" content="telephone=no"/>
 <meta name="HandheldFriendly" content="true"/>
 <meta name="MobileOptimized" content="390"/>
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
-<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png"/>
-<link rel="icon" type="image/png" href="icons/favicon.png"/>
-<meta name="msapplication-TileImage" content="icons/mstile.png"/>
+<link rel="apple-touch-icon" href="icons/app-icon.jpg"/>
+<link rel="icon" type="image/jpeg" sizes="192x192" href="icons/app-icon.jpg"/>
+<link rel="icon" type="image/jpeg" sizes="512x512" href="icons/app-icon.jpg"/>
+<link rel="icon" type="image/jpeg" href="icons/app-icon.jpg"/>
+<meta name="msapplication-TileImage" content="icons/app-icon.jpg"/>
 <meta name="msapplication-TileColor" content="#E13282"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <title>Fina — Suas Finanças</title>
 <!-- Ícones embutidos via CSS (sem dependência de CDN externo) -->
-<link rel="stylesheet" href="css/styles.css"/>
+<link rel="stylesheet" href="css/style.css"/>
 </head>
 <body>
-<script src="js/fonts-boot.js"></script>
+<script src="js/font-loader.js"></script>
 <div class="shell" id="app">
 <!-- ════ LOGIN SCREEN ════ -->
 <div class="login-screen" id="loginScreen" style="display:none;">
@@ -61,7 +61,7 @@
 <!-- ════ TERMOS OVERLAY ════ -->
 <div class="termos-overlay" id="termosOverlay">
   <div class="termos-card">
-    <div class="termos-icon"><img src="assets/termos-icon.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none;"/></div>
+    <div class="termos-icon"><img src="assets/avatar-fina.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none;"/></div>
     <div class="termos-title">Termos de Uso & Privacidade</div>
     <div class="termos-text">
       Para utilizar a <strong>Fina</strong>, sua assistente financeira, é necessário concordar com nossos <strong>Termos de Uso</strong> e <strong>Política de Privacidade</strong>.<br><br>
@@ -189,7 +189,7 @@
     <!-- CHAT -->
     <div class="screen" id="screen-chat">
       <div class="chat-header">
-        <div class="chat-avatar" style="padding:0;overflow:hidden;background:none;box-shadow:0 4px 16px var(--p-shadow);"><img src="assets/avatar-fina.png" alt="Fina" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none;"/></div>
+        <div class="chat-avatar" style="padding:0;overflow:hidden;background:none;box-shadow:0 4px 16px var(--p-shadow);"><img src="assets/avatar-fina.jpg" alt="Fina" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none;"/></div>
         <div class="chat-head-info"><h3>Fina</h3><p><span class="online-dot"></span> Online agora</p></div>
         <svg class="ti ti-dots" onclick="switchScreen('ajuda')" style="margin-left:auto;font-size:20px;color:var(--gray-400);cursor:pointer;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg>
       </div>
@@ -1062,7 +1062,7 @@
 
 <script src="js/app.js"></script>
 
-<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
 
 <!-- MODAL META (nova) -->
   <div class="modal-overlay" id="modalMeta" onclick="closeModalClick(event,'modalMeta')">

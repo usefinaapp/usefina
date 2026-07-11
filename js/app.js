@@ -255,15 +255,12 @@ function syncViewport() {
     // focado (teclado certamente fechado) — cobre o cold start do iOS.
     if (!editableFocused()) {
       fullH = Math.max(fullH, window.innerHeight);
-      // Altura REAL da tela. No iOS standalone (app instalado), TODAS
-      // as medidas de viewport podem vir menores no arranque a frio —
-      // por isso, nesse modo, usamos também a altura FÍSICA da tela
-      // (screen.height), que nunca mente, como piso em modo retrato.
+      // Altura REAL da tela: usa só as medidas do viewport (innerHeight
+      // e visualViewport). NÃO usamos screen.height como piso — em alguns
+      // iPhones ela vem MAIOR que a área visível real e empurrava a
+      // barra de navegação pra fora da tela, deixando uma faixa clara
+      // embaixo. O piso do cold start fica por conta do 100lvh no CSS.
       let real = Math.max(window.innerHeight, Math.round(vvH + off));
-      const retrato = window.innerHeight >= window.innerWidth;
-      if (navigator.standalone && retrato && screen && screen.height) {
-        real = Math.max(real, screen.height);
-      }
       document.documentElement.style.setProperty('--real-h', real + 'px');
     }
     // Altura do teclado sobreposto = o quanto a área visível é menor
@@ -306,6 +303,36 @@ document.addEventListener('focusout', () => { [50, 200, 450, 800].forEach(d => s
 // Rede de segurança: se o iOS não disparar nenhum evento, corrige em
 // até 400ms. (É idempotente: aplicar duas vezes dá o mesmo resultado.)
 setInterval(syncViewport, 400);
+
+// ── CHACOALHÃO DO WEBVIEW (faixa branca do cold start no iOS) ──
+// Em alguns iPhones, o app instalado abre com a "janela" (WKWebView)
+// do tamanho errado e o iOS pinta uma faixa branca embaixo, POR FORA
+// da página — nenhum CSS alcança essa área, por isso mudar cor/altura
+// não resolvia. A saída é obrigar o iOS a recalcular o tamanho da
+// janela: escondemos a página por 1 frame e mostramos de novo, o que
+// força o WebView a se redimensionar pro tamanho real da tela.
+let chacoalhoes = 0;
+function chacoalhaViewport() {
+  if (editableFocused()) return; // nunca durante teclado aberto
+  const el = document.documentElement;
+  el.style.display = 'none';
+  void el.offsetHeight; // força reflow síncrono
+  el.style.display = '';
+  window.scrollTo(0, 0);
+  syncViewport();
+}
+if (navigator.standalone) {
+  // No arranque: dá o chacoalhão algumas vezes nos primeiros segundos
+  // (o iOS às vezes só corrige na 2ª tentativa).
+  window.addEventListener('load', () => {
+    [200, 700, 1500].forEach(d => setTimeout(chacoalhaViewport, d));
+  });
+  // Ao voltar do background (app reaberto): mesma correção.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { chacoalhoes = 0; [200, 700].forEach(d => setTimeout(chacoalhaViewport, d)); }
+  });
+  window.addEventListener('pageshow', () => setTimeout(chacoalhaViewport, 200));
+}
 
 // ══════════════════════════════════
 // ATALHO RÁPIDO (iOS Shortcuts) — registro de gasto/entrada via URL

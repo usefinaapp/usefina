@@ -1,68 +1,54 @@
 # Fina — Suas Finanças 💗
 
-Assistente financeira pessoal em formato PWA (Progressive Web App), 100% front-end, em português (pt-BR).
+Aplicativo web (PWA) de assistente financeira pessoal, em português (pt-BR), otimizado para celular e instalável na tela inicial (Android e iOS).
 
 ## Estrutura do projeto
 
 ```
 FINA-APP/
-├── assets/              # Imagens do app (logo, avatar, ícone dos termos)
-│   ├── avatar-fina.png
-│   ├── logo-loading.png
-│   ├── logo.png
-│   └── termos-icon.png
+├── index.html          # Estrutura do app (telas, modais, componentes)
+├── manifest.json       # Manifesto PWA (nome, cores, ícones, orientação)
+├── sw.js               # Service Worker (cache offline do app)
 ├── css/
-│   └── styles.css       # Todos os estilos do app (temas, layout, componentes)
-├── fonts/               # Fonte Montserrat (OTF) nos pesos 400/600/700/800/900
-│   ├── Montserrat-Regular.otf
-│   ├── Montserrat-SemiBold.otf
-│   ├── Montserrat-Bold.otf
-│   ├── Montserrat-ExtraBold.otf
-│   └── Montserrat-Black.otf
-├── icons/               # Ícones do PWA (instalação / favicon / iOS / Windows)
-│   ├── apple-touch-icon.png  (180×180)
-│   ├── favicon.png           (64×64)
-│   ├── icon-192.png          (192×192)
-│   ├── icon-512.png          (512×512)
-│   └── mstile.png            (150×150)
+│   └── style.css       # Todos os estilos e design tokens do app
 ├── js/
-│   ├── fonts-boot.js    # Pré-carregamento das fontes
-│   ├── app.js           # Núcleo do app: ícones SVG, temas, teclado, init,
-│   │                    #   painel carteira e inteligência local da Fina
-│   └── ui.js            # Registro do Service Worker, gestos mobile,
-│                        #   central de ajuda e chat
-├── index.html           # Página principal (estrutura de todas as telas/modais)
-├── manifest.json        # Manifesto do PWA (nome, cores, ícones, orientação)
-├── sw.js                # Service Worker — cache offline (cache-first)
-└── AUDIT_SUMMARY.txt    # Resumo da separação de arquivos
+│   ├── font-loader.js  # Pré-carregamento das fontes Montserrat
+│   ├── app.js          # Ícones SVG inline e lógica principal do app
+│   └── main.js         # Registro do Service Worker, gestos mobile e funções auxiliares
+├── fonts/
+│   ├── montserrat-400.otf
+│   ├── montserrat-600.otf
+│   ├── montserrat-700.otf
+│   ├── montserrat-800.otf
+│   └── montserrat-900.otf
+├── icons/
+│   └── app-icon.jpg    # Ícone do app (favicon, apple-touch-icon, manifest)
+└── assets/
+    ├── logo.png            # Logo da tela de login
+    ├── logo-loading.png    # Logo da tela de carregamento
+    └── avatar-fina.jpg     # Avatar da Fina (chat e termos)
 ```
 
 ## Como rodar
 
-O app precisa ser servido por HTTP (o Service Worker não funciona via `file://`).
+O app precisa ser servido por HTTP (o Service Worker e o manifest não funcionam abrindo o arquivo direto). Qualquer servidor estático serve:
 
 ```bash
-# Opção 1 — Python
+# Python
 python3 -m http.server 8080
 
-# Opção 2 — Node
+# ou Node
 npx serve .
 ```
 
-Depois abra `http://localhost:8080` no navegador (idealmente no celular ou no
-modo responsivo do DevTools, viewport 390×844).
+Depois abra `http://localhost:8080` no navegador.
 
-## Instalação como app (PWA)
+## Publicação
 
-- **Android/Chrome:** menu ⋮ → "Adicionar à tela inicial".
-- **iOS/Safari:** botão Compartilhar → "Adicionar à Tela de Início".
+Basta hospedar a pasta inteira em qualquer hospedagem estática (Netlify, Vercel, GitHub Pages, Cloudflare Pages, etc.). Nenhum build é necessário.
 
-Depois de instalado, o app abre em tela cheia e funciona offline (cache
-gerenciado pelo `sw.js`).
+## PWA
 
-## Tecnologias
-
-- HTML5 + CSS3 + JavaScript puro (sem frameworks e sem dependências externas)
-- PWA: `manifest.json` + Service Worker com cache offline
-- Ícones SVG inline (tabela `ICON_PATHS` em `js/app.js`)
-- Dados persistidos em `localStorage` — nada sai do dispositivo
+- **Instalável**: manifest.json com `display: standalone`, ícones e cores do tema (#E13282).
+- **Offline**: `sw.js` pré-cacheia todos os arquivos do app na instalação e responde do cache primeiro.
+- **iOS**: meta tags `apple-mobile-web-app-*` e `apple-touch-icon` configuradas.

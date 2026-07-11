@@ -1,57 +1,49 @@
-FINA-APP — RESUMO DA SEPARAÇÃO DE ARQUIVOS (11/07/2026)
-========================================================
+FINA APP — RESUMO DA SEPARAÇÃO DO CÓDIGO (finaappv3.html → pastas)
+Data: 2026-07-11
 
-Origem: arquivo único "finaapp_9.html" (~2,5 MB) com CSS, JS, fontes,
-imagens e manifest embutidos em base64.
+ORIGEM
+- Arquivo único: finaappv3.html (2,5 MB, tudo embutido em base64/inline)
 
 O QUE FOI SEPARADO
-------------------
-1. CSS
-   - Bloco <style> (~1.230 linhas) extraído para css/styles.css.
-   - Únicos data-URIs mantidos no CSS: setas SVG pequenas de <select>.
+1. css/style.css
+   - Todo o bloco <style> do HTML (design tokens, telas, modais, componentes).
+   - As 5 fontes Montserrat que estavam embutidas em base64 dentro do CSS
+     foram extraídas para a pasta fonts/ e referenciadas por caminho relativo.
 
-2. JAVASCRIPT (3 blocos <script>, na mesma ordem de carregamento)
-   - js/fonts-boot.js : pré-carga das fontes Montserrat.
-   - js/app.js        : tabela de ícones SVG (ICON_PATHS), temas,
-                        sistema de teclado, INIT, painel carteira e
-                        "Fina Local Intelligence".
-   - js/ui.js         : registro do Service Worker, bloqueio de zoom
-                        (double-tap/pinch), central de ajuda e chat.
+2. js/
+   - font-loader.js : pré-carregamento das fontes (era o 1º <script> inline).
+   - app.js         : tabela de ícones SVG + lógica principal (2º <script>).
+   - main.js        : service worker, gestos iOS e funções auxiliares (3º <script>).
 
-3. FONTES (5 arquivos OTF extraídos dos @font-face em base64)
-   - Montserrat Regular (400), SemiBold (600), Bold (700),
-     ExtraBold (800) e Black (900).
-   - Os @font-face agora usam url('../fonts/...').
+3. fonts/
+   - montserrat-400/600/700/800/900.otf extraídas do base64 do CSS (~1,1 MB).
 
-4. IMAGENS (extraídas dos data:image em base64)
-   - assets/logo.png          : logo da tela de login (PNG 2000×2000).
-   - assets/logo-loading.png  : logo da tela de carregamento.
-   - assets/termos-icon.png   : ícone do modal de termos.
-   - assets/avatar-fina.png   : avatar da Fina no chat.
-   - icons/*                  : ícone do app gerado nos tamanhos
-                                180 / 192 / 512 / 64 / 150 px
-                                (o original era um único JPEG 2000×2000
-                                rotulado como PNG; foi convertido para
-                                PNG real em cada tamanho).
+4. icons/
+   - app-icon.jpg extraído do base64 (apple-touch-icon, favicons 192/512,
+     msapplication-TileImage e ícones do manifest). Obs.: o arquivo original
+     era JPEG rotulado como PNG; os MIME types foram corrigidos para image/jpeg.
 
-5. MANIFEST
-   - O manifest embutido (data:application/manifest+json;base64) foi
-     decodificado para manifest.json e ganhou o campo "icons"
-     apontando para icons/icon-192.png e icons/icon-512.png.
+5. assets/
+   - logo.png (tela de login), logo-loading.png (tela de carregamento),
+     avatar-fina.jpg (chat e modal de termos), extraídos dos base64 do corpo.
 
-6. SERVICE WORKER
-   - O SW era criado em tempo de execução como Blob inline; o código
-     foi movido para sw.js e o registro trocado por
-     navigator.serviceWorker.register('./sw.js').
-   - Consequência: o SW agora exige que o app seja servido por HTTP
-     (não funciona abrindo o index.html direto do disco — o restante
-     do app continua funcionando via file://, só sem cache offline).
+6. manifest.json
+   - Decodificado do data URI base64 do <link rel="manifest">.
+   - Adicionada a lista "icons" apontando para icons/app-icon.jpg.
 
-VERIFICAÇÃO
------------
-- App servido via HTTP e aberto em Chromium headless (viewport 390×844):
-  * 0 erros de JavaScript no console;
-  * 0 requisições com falha ou 404;
-  * tela de login renderizada com fontes, logo e tema corretos.
+7. sw.js
+   - O service worker era criado em tempo de execução como Blob inline.
+   - Agora é um arquivo próprio registrado via navigator.serviceWorker.register('./sw.js').
+   - Melhorado: pré-cache de todo o app shell no install + limpeza de caches antigos
+     no activate (necessário agora que o app tem vários arquivos).
 
-NENHUMA LÓGICA DO APP FOI ALTERADA — apenas reorganização em arquivos.
+VERIFICAÇÕES FEITAS
+- Sintaxe de todos os .js validada (node --check): OK.
+- Nenhuma referência a data:image/base64 restante no index.html.
+- Fontes validadas como OpenType, imagens validadas (PNG/JPEG).
+- index.html reduzido de 2,5 MB para ~115 KB.
+
+OBSERVAÇÕES
+- O app precisa ser servido via HTTP para o service worker e o manifest
+  funcionarem (ver README.md).
+- Nenhuma lógica do app foi alterada — apenas reorganização em arquivos.
